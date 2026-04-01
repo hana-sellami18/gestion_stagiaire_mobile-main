@@ -12,18 +12,18 @@ class ProgressCard extends StatefulWidget {
 class _ProgressCardState extends State<ProgressCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _progressAnimation;
+  late Animation<double> _anim;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1400),
     )..forward();
-    _progressAnimation = Tween<double>(begin: 0.0, end: widget.progress)
-        .animate(CurvedAnimation(
-        parent: _controller, curve: Curves.easeOut));
+    _anim = Tween<double>(begin: 0, end: widget.progress).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    );
   }
 
   @override
@@ -37,96 +37,137 @@ class _ProgressCardState extends State<ProgressCard>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('VUE D\'ENSEMBLE',
-            style: TextStyle(
-                color: AppTheme.textLight,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2)),
-        const SizedBox(height: 12),
 
-        // Stats row
+        // ── Titre ────────────────────────────────────
+        _buildSectionTitle('PROGRESSION'),
+
+        const SizedBox(height: 16),
+
+        // ── Stats 3 cards ────────────────────────────
         Row(
           children: [
-            _buildStat('3', 'Terminées', AppTheme.success,
-                Icons.check_circle_rounded),
-            const SizedBox(width: 10),
-            _buildStat('2', 'En cours', AppTheme.primary,
-                Icons.radio_button_checked_rounded),
-            const SizedBox(width: 10),
-            _buildStat('2', 'À faire', AppTheme.textLight,
-                Icons.circle_outlined),
+            _buildStatCard('3', 'Terminées',
+                AppTheme.success, const Color(0xFFF0FDF4)),
+            const SizedBox(width: 12),
+            _buildStatCard('2', 'En cours',
+                AppTheme.primary, AppTheme.primarySoft),
+            const SizedBox(width: 12),
+            _buildStatCard('2', 'À faire',
+                const Color(0xFF94A3B8), const Color(0xFFF8FAFC)),
           ],
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
 
-        // Progress bar card
+        // ── Barre principale ─────────────────────────
         Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppTheme.border),
-            boxShadow: AppTheme.shadowSM,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x08000000),
+                blurRadius: 16,
+                offset: Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
+              // Header card
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 8, height: 8,
-                    decoration: BoxDecoration(
-                      color: AppTheme.primary,
-                      shape: BoxShape.circle,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Sprint 1',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '3 sur 7 tâches complétées',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 12,
+                            color: AppTheme.textSecond,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Text('Progression du sprint',
-                      style: TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
-                  const Spacer(),
                   AnimatedBuilder(
-                    animation: _progressAnimation,
-                    builder: (context, _) => Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primarySoft,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '${(_progressAnimation.value * 100).toInt()}%',
-                        style: const TextStyle(
-                            color: AppTheme.primary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800),
+                    animation: _anim,
+                    builder: (_, __) => Text(
+                      '${(_anim.value * 100).toInt()}%',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.primary,
+                        letterSpacing: -1,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+
+              const SizedBox(height: 18),
+
+              // Barre animée
               AnimatedBuilder(
-                animation: _progressAnimation,
-                builder: (context, _) => ClipRRect(
-                  borderRadius: BorderRadius.circular(100),
-                  child: LinearProgressIndicator(
-                    value: _progressAnimation.value,
-                    backgroundColor: AppTheme.border,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppTheme.primary),
-                    minHeight: 8,
-                  ),
+                animation: _anim,
+                builder: (_, __) => Stack(
+                  children: [
+                    Container(
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: AppTheme.border,
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: _anim.value,
+                      child: Container(
+                        height: 10,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFFF57C00),
+                              Color(0xFFFFB74D),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text('Sprint 1 · 3 sur 7 tâches complétées',
-                  style: TextStyle(
-                      color: AppTheme.textLight, fontSize: 11)),
+
+              const SizedBox(height: 16),
+
+              // Dates
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildDateChip(Icons.flag_outlined, 'Début', '01/03/2025'),
+                  _buildDateChip(
+                      Icons.flag_rounded, 'Fin', '30/06/2025',
+                      isEnd: true),
+                ],
+              ),
             ],
           ),
         ),
@@ -134,35 +175,89 @@ class _ProgressCardState extends State<ProgressCard>
     );
   }
 
-  Widget _buildStat(String value, String label, Color color, IconData icon) {
+  Widget _buildStatCard(
+      String value, String label, Color color, Color bg) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
         decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppTheme.border),
-          boxShadow: AppTheme.shadowSM,
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.15)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: color, size: 16),
-            const SizedBox(height: 10),
-            Text(value,
-                style: TextStyle(
-                    color: color,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900)),
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+                color: color,
+                letterSpacing: -1,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(label,
-                style: const TextStyle(
-                    color: AppTheme.textLight,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500)),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color.withOpacity(0.8),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildDateChip(IconData icon, String label, String date,
+      {bool isEnd = false}) {
+    return Row(
+      children: [
+        Icon(icon,
+            size: 14,
+            color: isEnd ? AppTheme.primary : AppTheme.textSecond),
+        const SizedBox(width: 5),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 10,
+                color: AppTheme.textSecond,
+              ),
+            ),
+            Text(
+              date,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: isEnd ? AppTheme.primary : AppTheme.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+Widget _buildSectionTitle(String title) {
+  return Text(
+    title,
+    style: const TextStyle(
+      fontFamily: 'Poppins',
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      color: AppTheme.textSecond,
+      letterSpacing: 1.2,
+    ),
+  );
 }

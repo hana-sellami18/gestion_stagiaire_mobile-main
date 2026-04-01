@@ -12,65 +12,94 @@ class RecentTasksCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+
+        // ── Header section ───────────────────────────
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('ACTIVITÉ RÉCENTE',
+            const Text(
+              'ACTIVITÉ RÉCENTE',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textSecond,
+                letterSpacing: 1.2,
+              ),
+            ),
+            GestureDetector(
+              onTap: () {},
+              child: const Text(
+                'Voir tout →',
                 style: TextStyle(
-                    color: AppTheme.textLight,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2)),
-            const Spacer(),
-            Text('Voir tout',
-                style: TextStyle(
-                    color: AppTheme.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600)),
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primary,
+                ),
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 12),
 
-        // Liste tâches
+        const SizedBox(height: 16),
+
+        // ── Liste tâches ─────────────────────────────
         Container(
           decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppTheme.border),
-            boxShadow: AppTheme.shadowSM,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x08000000),
+                blurRadius: 16,
+                offset: Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
-            children: recent.asMap().entries.map((entry) {
-              final isLast = entry.key == recent.length - 1;
-              return _TaskRow(tache: entry.value, isLast: isLast);
+            children: recent.asMap().entries.map((e) {
+              return _TaskRow(
+                tache: e.value,
+                isLast: e.key == recent.length - 1,
+              );
             }).toList(),
           ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
 
-        // Accès rapide
-        const Text('ACCÈS RAPIDE',
-            style: TextStyle(
-                color: AppTheme.textLight,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2)),
-        const SizedBox(height: 12),
+        // ── Accès rapide ─────────────────────────────
+        const Text(
+          'ACCÈS RAPIDE',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textSecond,
+            letterSpacing: 1.2,
+          ),
+        ),
+
+        const SizedBox(height: 16),
 
         Row(
           children: [
-            _quickAccess(
+            _buildQuickAccess(
               Icons.dashboard_rounded,
               'GS Board',
-              'Kanban',
+              'Kanban · Toutes les tâches',
               const Color(0xFF6366F1),
+              const Color(0xFFF0F0FF),
             ),
             const SizedBox(width: 12),
-            _quickAccess(
+            _buildQuickAccess(
               Icons.description_outlined,
               'Rapport',
-              'PDF',
+              'PDF · Déposer/consulter',
               AppTheme.primary,
+              AppTheme.primarySoft,
             ),
           ],
         ),
@@ -78,40 +107,58 @@ class RecentTasksCard extends StatelessWidget {
     );
   }
 
-  Widget _quickAccess(
-      IconData icon, String label, String sub, Color color) {
+  Widget _buildQuickAccess(
+      IconData icon,
+      String label,
+      String sub,
+      Color color,
+      Color bgColor,
+      ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(14),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppTheme.border),
-          boxShadow: AppTheme.shadowSM,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x08000000),
+              blurRadius: 16,
+              offset: Offset(0, 4),
+            ),
+          ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 38, height: 38,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
+                color: bgColor,
+                borderRadius: BorderRadius.circular(13),
               ),
-              child: Icon(icon, color: color, size: 18),
+              child: Icon(icon, color: color, size: 20),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
-                Text(sub,
-                    style: const TextStyle(
-                        color: AppTheme.textLight, fontSize: 11)),
-              ],
+            const SizedBox(height: 12),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              sub,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                color: AppTheme.textSecond,
+              ),
             ),
           ],
         ),
@@ -120,6 +167,7 @@ class RecentTasksCard extends StatelessWidget {
   }
 }
 
+// ── Task Row ──────────────────────────────────────────────
 class _TaskRow extends StatelessWidget {
   final Tache tache;
   final bool isLast;
@@ -129,81 +177,122 @@ class _TaskRow extends StatelessWidget {
     switch (tache.statut) {
       case TacheStatut.terminee: return AppTheme.success;
       case TacheStatut.enCours: return AppTheme.primary;
-      default: return AppTheme.textLight;
+      default: return const Color(0xFF94A3B8);
+    }
+  }
+
+  Color get _bgColor {
+    switch (tache.statut) {
+      case TacheStatut.terminee: return const Color(0xFFF0FDF4);
+      case TacheStatut.enCours: return AppTheme.primarySoft;
+      default: return const Color(0xFFF8FAFC);
     }
   }
 
   String get _label {
     switch (tache.statut) {
-      case TacheStatut.terminee: return 'DONE';
-      case TacheStatut.enCours: return 'EN COURS';
-      default: return 'TO DO';
+      case TacheStatut.terminee: return 'Terminé';
+      case TacheStatut.enCours: return 'En cours';
+      default: return 'À faire';
     }
   }
 
   IconData get _icon {
     switch (tache.statut) {
       case TacheStatut.terminee: return Icons.check_circle_rounded;
-      case TacheStatut.enCours: return Icons.radio_button_checked_rounded;
-      default: return Icons.circle_outlined;
+      case TacheStatut.enCours: return Icons.timelapse_rounded;
+      default: return Icons.radio_button_unchecked_rounded;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDone = tache.statut == TacheStatut.terminee;
+
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(
-              horizontal: 16, vertical: 13),
+              horizontal: 18, vertical: 14),
           child: Row(
             children: [
-              Icon(_icon, color: _color, size: 18),
-              const SizedBox(width: 12),
+
+              // Icône
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: _bgColor,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(_icon, color: _color, size: 17),
+              ),
+
+              const SizedBox(width: 14),
+
+              // Titre + clé
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tache.titre,
-                        style: TextStyle(
-                            color: tache.statut == TacheStatut.terminee
-                                ? AppTheme.textLight
-                                : AppTheme.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            decoration:
-                            tache.statut == TacheStatut.terminee
-                                ? TextDecoration.lineThrough
-                                : null),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    Text('${tache.issueKey} · Mis à jour récemment',
-                        style: const TextStyle(
-                            color: AppTheme.textLight, fontSize: 10)),
+                    Text(
+                      tache.titre,
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: isDone
+                            ? AppTheme.textLight
+                            : AppTheme.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        decoration:
+                        isDone ? TextDecoration.lineThrough : null,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      tache.issueKey,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        color: AppTheme.textLight,
+                        fontSize: 11,
+                      ),
+                    ),
                   ],
                 ),
               ),
+
               const SizedBox(width: 8),
+
+              // Badge
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 7, vertical: 3),
+                    horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: _color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(6),
+                  color: _bgColor,
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(_label,
-                    style: TextStyle(
-                        color: _color,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.3)),
+                child: Text(
+                  _label,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    color: _color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
         ),
         if (!isLast)
-          Container(height: 1, color: AppTheme.border),
+          Divider(
+            height: 1,
+            indent: 18,
+            endIndent: 18,
+            color: AppTheme.border,
+          ),
       ],
     );
   }

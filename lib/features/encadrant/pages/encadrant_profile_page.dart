@@ -32,7 +32,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
 
   Future<void> _loadProfile() async {
     try {
-      // Récupérer les données stockées
       final nomComplet = await _storage.read(key: 'nomComplet') ?? 'Non disponible';
       final email = await _storage.read(key: 'email') ?? 'Non disponible';
       final telephone = await _storage.read(key: 'telephone') ?? 'Non disponible';
@@ -61,6 +60,17 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     }
   }
 
+  // ✅ CORRIGÉ : génère les initiales sans planter
+  String _getInitials(String nomComplet) {
+    final parts = nomComplet.trim().split(' ').where((e) => e.isNotEmpty).toList();
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    } else if (parts.isNotEmpty) {
+      return parts[0][0].toUpperCase();
+    }
+    return '?';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -85,45 +95,33 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppTheme.primary))
           : SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ── En-tête avec Avatar ────────────────────────────
-                    _buildHeader(),
-                    const SizedBox(height: 24),
-
-                    // ── Infos personnelles ─────────────────────────────
-                    _buildInfoCard(),
-                    const SizedBox(height: 24),
-
-                    // ── Statistiques ───────────────────────────────────
-                    _buildStatsCard(),
-                    const SizedBox(height: 24),
-
-                    // ── Boutons d'action ───────────────────────────────
-                    _buildActionButtons(context),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 24),
+              _buildInfoCard(),
+              const SizedBox(height: 24),
+              _buildStatsCard(),
+              const SizedBox(height: 24),
+              _buildActionButtons(context),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  // ── En-tête avec Avatar et Nom ───────────────────────
   Widget _buildHeader() {
-    final initials = _profile.nomComplet
-        .split(' ')
-        .map((e) => e.isNotEmpty ? e[0].toUpperCase() : '')
-        .join()
-        .substring(0, 2);
+    // ✅ CORRIGÉ : utilise _getInitials() au lieu de substring(0, 2)
+    final initials = _getInitials(_profile.nomComplet);
 
     return Center(
       child: Column(
         children: [
-          // Avatar
           Container(
             width: 100,
             height: 100,
@@ -146,8 +144,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Nom complet
           Text(
             _profile.nomComplet,
             style: const TextStyle(
@@ -158,8 +154,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
             ),
           ),
           const SizedBox(height: 6),
-
-          // Badge Encadrant
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
@@ -180,7 +174,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     );
   }
 
-  // ── Carte d'informations ────────────────────────────────
   Widget _buildInfoCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -202,8 +195,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Email
           _buildInfoRow(
             icon: Icons.email_outlined,
             label: 'Email',
@@ -212,8 +203,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
           const SizedBox(height: 12),
           Container(height: 1, color: AppTheme.border),
           const SizedBox(height: 12),
-
-          // Téléphone
           _buildInfoRow(
             icon: Icons.phone_outlined,
             label: 'Téléphone',
@@ -222,8 +211,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
           const SizedBox(height: 12),
           Container(height: 1, color: AppTheme.border),
           const SizedBox(height: 12),
-
-          // Date de naissance
           _buildInfoRow(
             icon: Icons.calendar_today_outlined,
             label: 'Date de Naissance',
@@ -232,8 +219,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
           const SizedBox(height: 12),
           Container(height: 1, color: AppTheme.border),
           const SizedBox(height: 12),
-
-          // Établissement
           _buildInfoRow(
             icon: Icons.school_outlined,
             label: 'Établissement',
@@ -244,7 +229,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     );
   }
 
-  // Widget d'une ligne info
   Widget _buildInfoRow({
     required IconData icon,
     required String label,
@@ -283,7 +267,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     );
   }
 
-  // ── Carte de statistiques ──────────────────────────────
   Widget _buildStatsCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -305,8 +288,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Stagiaires assignés
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -356,15 +337,11 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     );
   }
 
-  // ── Boutons d'action ───────────────────────────────────
   Widget _buildActionButtons(BuildContext context) {
     return BlocListener<AuthBloc, dynamic>(
-      listener: (context, state) {
-        // Écouter les changements de l'authentification
-      },
+      listener: (context, state) {},
       child: Column(
         children: [
-          // Bouton Éditer le profil
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -386,8 +363,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
             ),
           ),
           const SizedBox(height: 12),
-
-          // Bouton Déconnexion
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -409,7 +384,6 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     );
   }
 
-  // ── Dialogue de déconnexion ────────────────────────────
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -444,4 +418,3 @@ class _EncadrantProfilePageState extends State<EncadrantProfilePage> {
     );
   }
 }
-
